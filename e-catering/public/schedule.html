@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Jadwal Menu - e-Catering</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <style>
+        body { 
+            background-color: #f4f6f9; 
+            padding-bottom: 90px; 
+            font-family: 'Poppins', sans-serif; 
+        }
+
+        /* 1. HEADER (Gradient) */
+        .app-header {
+            background: linear-gradient(135deg, #0d6efd, #0043a8);
+            color: white; 
+            padding: 25px 20px 80px 20px; /* Padding bawah besar utk overlap */
+            border-bottom-left-radius: 35px; 
+            border-bottom-right-radius: 35px;
+            box-shadow: 0 4px 20px rgba(13, 110, 253, 0.2);
+            position: relative; 
+            z-index: 1;
+        }
+
+        /* 2. DAY SELECTOR (Overlap) */
+        .day-selector-container {
+            margin-top: -60px;
+            padding: 0 15px;
+            position: relative;
+            z-index: 2;
+        }
+        .day-scroll {
+            display: flex; gap: 10px; overflow-x: auto;
+            padding: 5px 5px 20px 5px; /* Space for shadow */
+            scrollbar-width: none;
+        }
+        .day-scroll::-webkit-scrollbar { display: none; }
+
+        .day-card {
+            min-width: 65px; height: 80px;
+            background: white; border-radius: 18px;
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+            cursor: pointer; transition: all 0.2s;
+            border: 2px solid transparent;
+        }
+        .day-card:hover { transform: translateY(-3px); }
+        .day-card.active {
+            background: #0d6efd; color: white;
+            box-shadow: 0 8px 20px rgba(13, 110, 253, 0.4);
+            border-color: #0d6efd;
+        }
+        .day-name { font-size: 11px; text-transform: uppercase; font-weight: 500; margin-bottom: 2px; }
+        .day-date { font-size: 20px; font-weight: 700; }
+
+        /* 3. MENU LIST */
+        .menu-item-card {
+            background: white; border-radius: 20px;
+            overflow: hidden; margin-bottom: 15px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.03);
+            display: flex; transition: 0.2s;
+            border: 1px solid #f0f0f0;
+        }
+        .menu-item-card:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0,0,0,0.08); }
+        
+        .menu-img-wrapper {
+            width: 110px; height: 110px; flex-shrink: 0;
+        }
+        .menu-img {
+            width: 100%; height: 100%; object-fit: cover;
+        }
+        
+        .menu-content {
+            padding: 15px; flex-grow: 1;
+            display: flex; flex-direction: column; justify-content: space-between;
+        }
+        .menu-title { font-size: 14px; font-weight: 700; color: #333; margin-bottom: 4px; line-height: 1.2; }
+        .kantin-badge { font-size: 10px; color: #888; display: flex; align-items: center; }
+        .menu-price { font-size: 14px; font-weight: 700; color: #0d6efd; }
+        
+        .btn-add {
+            background: #e7f1ff; color: #0d6efd;
+            border: none; padding: 5px 12px; border-radius: 10px;
+            font-size: 11px; font-weight: 600; transition: 0.2s;
+        }
+        .btn-add:hover { background: #0d6efd; color: white; }
+
+        /* Stock Badge */
+        .stock-badge {
+            font-size: 9px; padding: 2px 8px; border-radius: 4px;
+            background: #f8f9fa; color: #666; border: 1px solid #eee;
+            margin-top: 5px; display: inline-block;
+        }
+
+        /* 4. BOTTOM NAV (Konsisten) */
+        .bottom-nav {
+            position: fixed; bottom: 0; left: 0; width: 100%;
+            height: 70px; background: white;
+            box-shadow: 0 -5px 20px rgba(0,0,0,0.05);
+            display: flex; justify-content: space-around; align-items: center;
+            z-index: 1000;
+            border-top-left-radius: 20px; border-top-right-radius: 20px;
+        }
+        .nav-item-link {
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            text-decoration: none; color: #adb5bd;
+            font-size: 10px; font-weight: 500; width: 20%; transition: all 0.2s;
+        }
+        .nav-item-link i { font-size: 20px; margin-bottom: 4px; }
+        .nav-item-link.active { color: #0d6efd; }
+        .nav-item-link.active i { transform: translateY(-3px); }
+    </style>
+</head>
+
+<body>
+
+    <div class="app-header">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <div>
+                <h4 class="fw-bold m-0"><i class="fas fa-calendar-alt me-2"></i>Jadwal Katering</h4>
+                <p class="text-white opacity-75 small m-0">Pre-order menu untuk minggu ini</p>
+            </div>
+            <div class="bg-white bg-opacity-20 px-3 py-1 rounded-pill text-white small fw-bold">
+                <i class="far fa-calendar me-1"></i> <span id="currentMonthYear">Jan 2025</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="day-selector-container">
+        <div class="day-scroll" id="dayContainer">
+            <div class="day-card active">
+                <span class="day-name">SEN</span>
+                <span class="day-date">08</span>
+            </div>
+            <div class="day-card">
+                <span class="day-name">SEL</span>
+                <span class="day-date">09</span>
+            </div>
+            </div>
+    </div>
+
+    <div class="container mt-4 mb-4">
+        <h6 class="fw-bold text-secondary mb-3 ps-2 border-start border-4 border-primary" id="selectedDateLabel">
+            &nbsp;Menu Hari Ini
+        </h6>
+        
+        <div id="scheduleList">
+            <div class="text-center py-5">
+                <div class="spinner-border text-primary"></div>
+                <p class="small mt-2 text-muted">Memuat jadwal...</p>
+            </div>
+        </div>
+    </div>
+
+    <nav class="bottom-nav">
+        <a href="dashboard.html" class="nav-item-link">
+            <i class="fas fa-home"></i>
+            <span>Beranda</span>
+        </a>
+        <a href="schedule.html" class="nav-item-link active">
+            <i class="fas fa-calendar-alt"></i>
+            <span>Jadwal</span>
+        </a>
+        <a href="order.html" class="nav-item-link">
+            <i class="fas fa-receipt"></i>
+            <span>Riwayat</span>
+        </a>
+        <a href="topup.html" class="nav-item-link" onclick="Swal.fire('Info', 'Fitur Top Up ada di Dashboard', 'info')">
+            <i class="fas fa-wallet"></i>
+            <span>E-Wallet</span>
+        </a>
+        <a href="profile.html" class="nav-item-link">
+            <i class="fas fa-user"></i>
+            <span>Profil</span>
+        </a>
+    </nav>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="assets/js/config.js"></script>
+    <script src="assets/js/view.js"></script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            renderDays();
+            // Default load hari ini (simulasi)
+            fetchSchedule('today');
+        });
+
+        // 1. RENDER DAY TABS (DYNAMIC)
+        function renderDays() {
+            const container = document.getElementById('dayContainer');
+            const monthLabel = document.getElementById('currentMonthYear');
+            const days = ['MIN', 'SEN', 'SEL', 'RAB', 'KAM', 'JUM', 'SAB'];
+            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Ags', 'Sep', 'Okt', 'Nov', 'Des'];
+            
+            const today = new Date();
+            monthLabel.innerText = `${months[today.getMonth()]} ${today.getFullYear()}`;
+
+            let html = '';
+            for(let i=0; i<7; i++) {
+                let d = new Date();
+                d.setDate(today.getDate() + i);
+                let dayName = days[d.getDay()];
+                let dayNum = d.getDate();
+                let activeClass = i === 0 ? 'active' : ''; // Hari ini aktif
+                
+                // Jangan tampilkan hari minggu (Opsional, tergantung kebijakan kantin)
+                if(dayName !== 'MIN') {
+                    html += `
+                        <div class="day-card ${activeClass}" onclick="selectDay(this, '${dayName}, ${dayNum}')">
+                            <span class="day-name">${dayName}</span>
+                            <span class="day-date">${dayNum}</span>
+                        </div>`;
+                }
+            }
+            container.innerHTML = html;
+        }
+
+        // 2. INTERAKSI TAB
+        function selectDay(el, dateLabel) {
+            // Reset active styles
+            document.querySelectorAll('.day-card').forEach(c => c.classList.remove('active'));
+            // Set active
+            el.classList.add('active');
+            
+            // Update Label
+            document.getElementById('selectedDateLabel').innerHTML = `&nbsp;Menu ${dateLabel}`;
+            
+            // Refresh Data (Simulasi loading)
+            const list = document.getElementById('scheduleList');
+            list.innerHTML = '<div class="text-center py-5"><div class="spinner-border text-primary"></div></div>';
+            
+            setTimeout(() => {
+                fetchSchedule(dateLabel); // Panggil fungsi render data
+            }, 500);
+        }
+
+        // 3. FETCH & RENDER DATA MENU (SIMULASI)
+        function fetchSchedule(dateParam) {
+            // Di real project, ini fetch ke API berdasarkan tanggal
+            // Disini kita pakai dummy data dulu karena controller spesifik jadwal belum kita setup detail
+            
+            const dummyMenus = [
+                { id: 1, nama: "Nasi Uduk Spesial", kantin: "Kantin Bu Titis", harga: 15000, stok: 20, img: "assets/img/menu/nasi-uduk.jpg" },
+                { id: 2, nama: "Soto Ayam Lamongan", kantin: "Kantin Berkah", harga: 18000, stok: 15, img: "assets/img/menu/soto.jpg" },
+                { id: 3, nama: "Ayam Geprek Sambal Ijo", kantin: "Kantin Pedas", harga: 20000, stok: 0, img: "assets/img/menu/geprek.jpg" },
+                { id: 4, nama: "Es Jeruk Peras", kantin: "Kantin Segar", harga: 6000, stok: 50, img: "assets/img/menu/es-jeruk.jpg" }
+            ];
+
+            const container = document.getElementById('scheduleList');
+            let html = '';
+
+            dummyMenus.forEach(menu => {
+                const isHabis = menu.stok <= 0;
+                const btnAction = isHabis 
+                    ? `<button class="btn btn-secondary btn-sm rounded-pill px-3" disabled>Habis</button>`
+                    : `<button class="btn btn-add" onclick="preOrder('${menu.nama}')"><i class="fas fa-plus me-1"></i> Pesan</button>`;
+                
+                const opacity = isHabis ? 'opacity: 0.6; filter: grayscale(1);' : '';
+
+                html += `
+                <div class="menu-item-card" style="${opacity}">
+                    <div class="menu-img-wrapper">
+                        <img src="${menu.img}" class="menu-img" onerror="this.src='assets/img/menu-default.jpg'">
+                    </div>
+                    <div class="menu-content">
+                        <div>
+                            <div class="kantin-badge"><i class="fas fa-store me-1"></i> ${menu.kantin}</div>
+                            <h6 class="menu-title text-truncate">${menu.nama}</h6>
+                            <span class="stock-badge">Sisa Kuota: ${menu.stok}</span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-end mt-2">
+                            <span class="menu-price">${formatRupiah(menu.harga)}</span>
+                            ${btnAction}
+                        </div>
+                    </div>
+                </div>`;
+            });
+
+            container.innerHTML = html;
+        }
+
+        function preOrder(menuName) {
+            // Simulasi redirect ke order modal di dashboard atau buka modal sendiri
+            Swal.fire({
+                title: 'Pre-Order',
+                text: `Pesan ${menuName} untuk tanggal ini?`,
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonText: 'Ya, Pesan'
+            }).then((res) => {
+                if(res.isConfirmed) {
+                    // Logic kirim ke API OrderController (with date parameter)
+                    Swal.fire('Berhasil', 'Pesanan dijadwalkan.', 'success');
+                }
+            });
+        }
+    </script>
+</body>
+</html>

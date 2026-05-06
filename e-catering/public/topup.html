@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>E-Wallet | e-Catering</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <style>
+        body { background-color: #f4f6f9; font-family: 'Poppins', sans-serif; padding-bottom: 90px; }
+
+        /* HEADER STYLE */
+        .app-header {
+            background: linear-gradient(135deg, #198754, #20c997); /* Mengikuti desain hijau baru */
+            color: white; padding: 25px 20px 80px 20px;
+            border-bottom-left-radius: 35px; border-bottom-right-radius: 35px;
+            position: relative; z-index: 1;
+            box-shadow: 0 4px 20px rgba(25, 135, 84, 0.2);
+        }
+
+        /* MAIN CARD STYLE */
+        .topup-container { margin-top: -60px; padding: 0 20px; position: relative; z-index: 2; }
+        .main-card {
+            background: white; border-radius: 20px; padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08); border: none;
+        }
+
+        /* NOMINAL GRID BUTTONS */
+        .nominal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px; }
+        .nominal-option {
+            border: 2px solid #f0f0f0; border-radius: 15px; padding: 15px;
+            text-align: center; cursor: pointer; transition: 0.2s;
+            background: #fff;
+        }
+        .nominal-option:hover { transform: translateY(-2px); }
+        .nominal-option.active {
+            border-color: #198754; background: #e9f7ef; color: #198754; font-weight: 700;
+        }
+        .nominal-value { font-size: 16px; font-weight: 600; display: block; }
+        .nominal-label { font-size: 10px; color: #999; }
+
+        /* INPUT FIELDS */
+        .input-group-text { background: transparent; border-right: none; font-weight: 700; color: #198754; }
+        .form-control { border-left: none; padding-left: 0; font-weight: 600; font-size: 18px; }
+        .form-control:focus { box-shadow: none; border-color: #ced4da; }
+
+        /* HISTORY LIST */
+        .history-card {
+            background: white; border-radius: 15px; padding: 15px; margin-bottom: 10px;
+            display: flex; justify-content: space-between; align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.03);
+            transition: transform 0.2s;
+        }
+        .history-card:hover { transform: translateX(5px); }
+        .status-badge { font-size: 10px; padding: 4px 10px; border-radius: 20px; font-weight: 600; }
+        .bg-pending { background: #fff3cd; color: #856404; }
+        .bg-success { background: #d1e7dd; color: #0f5132; }
+        .bg-reject { background: #f8d7da; color: #721c24; }
+
+        /* BOTTOM NAVIGATION (Updated to match your original links) */
+        .bottom-nav {
+            position: fixed; bottom: 0; width: 100%; background: white; 
+            box-shadow: 0 -5px 20px rgba(0,0,0,0.05); display: flex; 
+            justify-content: space-around; padding: 12px 0; z-index: 1000;
+        }
+        .nav-item-link { text-align: center; text-decoration: none; color: #adb5bd; font-size: 11px; width: 60px; }
+        .nav-item-link.active { color: #198754; font-weight: 600; }
+        .nav-item-link i { font-size: 20px; display: block; margin-bottom: 4px; }
+    </style>
+</head>
+
+<body>
+
+    <div class="app-header">
+        <h4 class="fw-bold m-0"><i class="fas fa-wallet me-2"></i>E-Wallet</h4>
+        <p class="text-white opacity-75 small m-0">Kelola saldo dan transaksi Anda</p>
+        <h2 class="fw-bold mt-3 mb-0" id="currentSaldo">Rp 125.000</h2>
+        <small class="opacity-75">Saldo Tersedia</small>
+    </div>
+
+    <div class="topup-container">
+        
+        <div class="main-card mb-4">
+            <h6 class="fw-bold text-dark mb-3">1. Pilih Nominal Top Up</h6>
+            
+            <div class="nominal-grid">
+                <div class="nominal-option" onclick="selectNominal(20000, this)">
+                    <span class="nominal-value">20.000</span>
+                    <span class="nominal-label">IDR</span>
+                </div>
+                <div class="nominal-option active" onclick="selectNominal(50000, this)">
+                    <span class="nominal-value">50.000</span>
+                    <span class="nominal-label">IDR</span>
+                </div>
+                <div class="nominal-option" onclick="selectNominal(100000, this)">
+                    <span class="nominal-value">100.000</span>
+                    <span class="nominal-label">IDR</span>
+                </div>
+                <div class="nominal-option" onclick="selectNominal(200000, this)">
+                    <span class="nominal-value">200.000</span>
+                    <span class="nominal-label">IDR</span>
+                </div>
+            </div>
+
+            <div class="input-group mb-4">
+                <span class="input-group-text border-0 bg-light">Rp</span>
+                <input type="number" id="customAmount" class="form-control bg-light border-0" placeholder="Nominal Lain" value="50000" oninput="resetSelection()">
+            </div>
+
+            <h6 class="fw-bold text-dark mb-3">2. Metode Pembayaran</h6>
+            <div class="mb-3">
+                <select class="form-select form-select-lg bg-light border-0" id="paymentMethod" onchange="showPaymentInfo()">
+                    <option value="" disabled selected>Pilih Metode...</option>
+                    <option value="BCA">Transfer Bank - BCA</option>
+                    <option value="MANDIRI">Transfer Bank - Mandiri</option>
+                    <option value="GOPAY">GoPay</option>
+                    <option value="OVO">OVO</option>
+                    <option value="DANA">DANA</option>
+                </select>
+            </div>
+
+            <div id="paymentInfo" class="alert alert-info mb-3 d-none">
+                <small class="d-block mb-1">Silakan transfer ke:</small>
+                <h5 class="fw-bold mb-0" id="rekNumber">---</h5>
+                <small id="rekName">a.n e-Catering</small>
+            </div>
+
+            <h6 class="fw-bold text-dark mb-3">3. Upload Bukti (Opsional)</h6>
+            <div class="mb-4">
+                <input type="file" id="proofFile" class="form-control" accept="image/*">
+                <small class="text-muted" style="font-size: 10px;">*Screenshot bukti transfer jika ada</small>
+            </div>
+
+            <button class="btn btn-success w-100 py-3 rounded-4 fw-bold shadow-sm" onclick="processTopup()">
+                <i class="fas fa-paper-plane me-2"></i> Konfirmasi Top Up
+            </button>
+        </div>
+
+        <h6 class="fw-bold text-secondary mb-3 ps-2 border-start border-4 border-success">
+            &nbsp;Transaksi Terakhir
+        </h6>
+        
+        <div id="historyList">
+            <div class="history-card">
+                <div class="d-flex align-items-center">
+                    <div class="me-3 text-danger"><i class="fas fa-shopping-cart"></i></div>
+                    <div>
+                        <h6 class="fw-bold mb-0 text-dark">Pembelian Menu</h6>
+                        <small class="text-muted">10 Des • 10:30</small>
+                    </div>
+                </div>
+                <span class="fw-bold text-danger">-Rp 20.000</span>
+            </div>
+
+            <div class="history-card">
+                <div class="d-flex align-items-center">
+                    <div class="me-3 text-success"><i class="fas fa-plus-circle"></i></div>
+                    <div>
+                        <h6 class="fw-bold mb-0 text-dark">Top Up E-Wallet</h6>
+                        <small class="text-muted">09 Des • 14:20</small>
+                    </div>
+                </div>
+                <span class="fw-bold text-success">+Rp 50.000</span>
+            </div>
+
+            <div class="history-card">
+                <div class="d-flex align-items-center">
+                    <div class="me-3 text-warning"><i class="fas fa-clock"></i></div>
+                    <div>
+                        <h6 class="fw-bold mb-0 text-dark">Ayam Bakar Madu</h6>
+                        <small class="text-muted">10 Des • 09:00</small>
+                    </div>
+                </div>
+                <span class="status-badge bg-pending">Pending</span>
+            </div>
+        </div>
+
+    </div>
+
+    <nav class="bottom-nav">
+        <a href="dashboard.html" class="nav-item-link">
+            <i class="fas fa-home"></i> Beranda
+        </a>
+        <a href="#" class="nav-item-link">
+            <i class="fas fa-calendar-alt"></i> Jadwal
+        </a>
+        <a href="history.html" class="nav-item-link">
+            <i class="fas fa-history"></i> Riwayat
+        </a>
+        <a href="wallet.html" class="nav-item-link active">
+            <i class="fas fa-wallet"></i> E-Wallet
+        </a>
+        <a href="profile.html" class="nav-item-link">
+            <i class="fas fa-user"></i> Profil
+        </a>
+    </nav>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // 1. UI Logic (Pilih Nominal)
+        function selectNominal(amount, el) {
+            document.querySelectorAll('.nominal-option').forEach(e => e.classList.remove('active'));
+            el.classList.add('active');
+            document.getElementById('customAmount').value = amount;
+        }
+
+        // Reset pilihan jika user mengetik manual
+        function resetSelection() {
+            document.querySelectorAll('.nominal-option').forEach(e => e.classList.remove('active'));
+        }
+
+        // 2. UI Helper: Tampilkan Info Pembayaran
+        function showPaymentInfo() {
+            const method = document.getElementById('paymentMethod').value;
+            const infoBox = document.getElementById('paymentInfo');
+            const rekNum = document.getElementById('rekNumber');
+            
+            infoBox.classList.remove('d-none');
+            
+            if(method === 'BCA') {
+                rekNum.innerText = "123-456-7890 (BCA)";
+            } else if (method === 'MANDIRI') {
+                rekNum.innerText = "098-765-4321 (Mandiri)";
+            } else if (['GOPAY', 'OVO', 'DANA'].includes(method)) {
+                rekNum.innerText = "0812-3456-7890";
+            } else {
+                infoBox.classList.add('d-none');
+            }
+        }
+
+        // 3. Proses Top Up (Simulasi sesuai logika lama)
+        function processTopup() {
+            const amount = document.getElementById('customAmount').value;
+            const method = document.getElementById('paymentMethod').value;
+
+            if (!amount || amount <= 0) {
+                Swal.fire('Error', 'Silakan pilih atau masukkan nominal top up', 'warning');
+                return;
+            }
+
+            if (!method) {
+                Swal.fire('Error', 'Silakan pilih metode pembayaran', 'warning');
+                return;
+            }
+
+            // Simulasi proses
+            Swal.fire({
+                title: 'Konfirmasi Top Up',
+                text: `Top Up sebesar Rp ${parseInt(amount).toLocaleString('id-ID')} via ${method}?`,
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonColor: '#198754',
+                cancelButtonColor: '#d33',
+                confirmButtonText: 'Ya, Lanjutkan!'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    Swal.fire(
+                        'Diproses!',
+                        'Permintaan top up Anda sedang diproses.',
+                        'success'
+                    );
+                    // Disini bisa ditambahkan logika redirect atau refresh jika perlu
+                }
+            });
+        }
+    </script>
+</body>
+</html>

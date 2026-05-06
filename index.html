@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Almuna Project - Team Credits</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* RESET & BASE */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e40af 50%, #7e22ce 100%);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            overflow: hidden;
+            text-align: center;
+        }
+
+        /* CONTAINER DENGAN EFEK KACA (GLASSMORPHISM) */
+        .splash-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 40px;
+            border-radius: 30px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+            animation: popIn 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        /* TYPOGRAPHY */
+        .subtitle {
+            font-size: 12px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: #a5b4fc;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+
+        .title {
+            font-size: 32px;
+            font-weight: 800;
+            margin-bottom: 30px;
+            background: linear-gradient(to right, #fff, #c4b5fd);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        /* TEAM LIST */
+        .team-list {
+            list-style: none;
+            text-align: left;
+            margin-bottom: 30px;
+        }
+
+        .team-member {
+            display: flex;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 12px 15px;
+            margin-bottom: 10px;
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.05);
+            transition: transform 0.3s;
+            opacity: 0; /* Default hide untuk animasi */
+            animation: slideUp 0.5s ease forwards;
+        }
+
+        /* Animasi delay untuk setiap anggota tim */
+        .team-member:nth-child(1) { animation-delay: 0.2s; }
+        .team-member:nth-child(2) { animation-delay: 0.4s; }
+        .team-member:nth-child(3) { animation-delay: 0.6s; }
+        .team-member:nth-child(4) { animation-delay: 0.8s; }
+
+        .team-member:hover {
+            transform: translateX(5px);
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+
+        .member-icon {
+            width: 40px; height: 40px;
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-right: 15px;
+            font-size: 14px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        .member-info { flex: 1; }
+        .member-name { font-weight: 700; font-size: 14px; display: block; color: #fff; }
+        .member-id { font-size: 11px; color: #cbd5e1; font-family: monospace; letter-spacing: 1px; }
+
+        /* LOADING BAR */
+        .loader-container {
+            width: 100%;
+            height: 4px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 20px;
+        }
+
+        .loader-bar {
+            height: 100%;
+            background: #fff;
+            width: 0%;
+            border-radius: 10px;
+            animation: loading 5s linear forwards; /* Durasi loading 5 detik */
+        }
+
+        .loading-text {
+            margin-top: 10px;
+            font-size: 10px;
+            color: #94a3b8;
+            animation: pulse 1.5s infinite;
+        }
+
+        /* KEYFRAMES ANIMATION */
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.8) translateY(20px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        @keyframes slideUp {
+            0% { opacity: 0; transform: translateY(20px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes loading {
+            0% { width: 0%; }
+            100% { width: 100%; }
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="splash-card">
+        <div class="subtitle">TUGAS APLIKASI DIKERJAKAN OLEH</div>
+        <h1 class="title">ALMUNA PROJECT</h1>
+
+        <div class="team-list">
+            <div class="team-member">
+                <div class="member-icon"><i class="fas fa-user-shield"></i></div>
+                <div class="member-info">
+                    <span class="member-name">ALDIN HANDRIAN HALAWA</span>
+                    <span class="member-id">NPM: 2411010001</span>
+                </div>
+            </div>
+
+            <div class="team-member">
+                <div class="member-icon"><i class="fas fa-user"></i></div>
+                <div class="member-info">
+                    <span class="member-name">NABILA INDAH PUTRI</span>
+                    <span class="member-id">NPM: 2411010008</span>
+                </div>
+            </div>
+
+            <div class="team-member">
+                <div class="member-icon"><i class="fas fa-code"></i></div>
+                <div class="member-info">
+                    <span class="member-name">MUJAHID SANI AUWAL</span>
+                    <span class="member-id">NPM: 2411019001</span>
+                </div>
+            </div>
+
+            <div class="team-member">
+                <div class="member-icon"><i class="fas fa-laptop-code"></i></div>
+                <div class="member-info">
+                    <span class="member-name">M. RAFFI JAUHAR HABIBI</span>
+                    <span class="member-id">NPM: 2111010068</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="loader-container">
+            <div class="loader-bar"></div>
+        </div>
+        <div class="loading-text">Memuat Aplikasi...</div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            setTimeout(() => {
+                // KARENA FILE ADA DI LUAR, KITA HARUS MASUK DULU KE FOLDER PROYEK
+                // Asumsi nama folder proyek adalah 'e-catering'
+                window.location.href = 'e-catering/public/index.html'; 
+            }, 5200);
+        });
+    </script>
+
+</body>
+</html>

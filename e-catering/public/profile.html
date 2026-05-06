@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Profil Pengguna - e-Catering</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <style>
+        body { 
+            background-color: #f4f6f9; 
+            padding-bottom: 90px; 
+            font-family: 'Poppins', sans-serif; 
+        }
+
+        /* 1. HEADER BACKGROUND (Curved) */
+        .profile-header-bg {
+            background: linear-gradient(135deg, #0d6efd, #0043a8);
+            height: 220px;
+            border-bottom-left-radius: 40px;
+            border-bottom-right-radius: 40px;
+            position: relative; 
+            z-index: 1;
+            box-shadow: 0 10px 30px rgba(13, 110, 253, 0.2);
+        }
+
+        .profile-container {
+            margin-top: -140px; 
+            padding: 0 20px; 
+            position: relative; 
+            z-index: 2;
+        }
+
+        /* 2. MAIN PROFILE CARD */
+        .profile-card {
+            background: white; 
+            border-radius: 25px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.08);
+            text-align: center; 
+            padding: 35px 25px; 
+            margin-bottom: 25px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Avatar Styling */
+        .avatar-box {
+            position: relative;
+            width: 110px; height: 110px;
+            margin: 0 auto 15px auto;
+        }
+        .avatar-img {
+            width: 100%; height: 100%; 
+            border-radius: 50%;
+            border: 5px solid white; 
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            object-fit: cover; 
+            background: #eee;
+        }
+        .avatar-upload-btn {
+            position: absolute; bottom: 0; right: 0;
+            background: #0d6efd; color: white;
+            width: 35px; height: 35px;
+            border-radius: 50%;
+            border: 3px solid white;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; transition: 0.2s;
+            box-shadow: 0 4px 10px rgba(13, 110, 253, 0.3);
+        }
+        .avatar-upload-btn:hover { transform: scale(1.1); }
+
+        .role-badge {
+            background: #ffc107; color: #000; 
+            font-size: 10px; font-weight: 700; 
+            padding: 5px 15px; border-radius: 20px;
+            text-transform: uppercase; letter-spacing: 1px;
+            display: inline-block; margin-bottom: 10px;
+        }
+
+        /* Stats Row */
+        .stats-row {
+            display: flex; justify-content: space-around;
+            margin-top: 25px; padding-top: 25px;
+            border-top: 1px dashed #dee2e6;
+        }
+        .stat-item h4 { font-weight: 700; color: #0d6efd; margin: 0; font-size: 1.2rem; }
+        .stat-item small { color: #6c757d; font-size: 11px; font-weight: 500; text-transform: uppercase; }
+
+        /* 3. INFO SECTIONS (Wallet & Details) */
+        .info-card {
+            background: white; border-radius: 20px;
+            padding: 25px; margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.03);
+            border: 1px solid rgba(0,0,0,0.02);
+        }
+        
+        .section-title {
+            font-size: 12px; font-weight: 700; color: #adb5bd;
+            text-transform: uppercase; letter-spacing: 1px;
+            margin-bottom: 15px; display: flex; align-items: center;
+        }
+        .section-title i { margin-right: 10px; color: #0d6efd; }
+
+        /* Info Rows */
+        .info-row {
+            display: flex; justify-content: space-between; padding: 12px 0;
+            border-bottom: 1px solid #f8f9fa; font-size: 13px;
+        }
+        .info-row:last-child { border-bottom: none; }
+        .info-label { color: #6c757d; }
+        .info-value { font-weight: 600; color: #212529; text-align: right; }
+
+        /* Wallet Specific */
+        .wallet-card-bg {
+            background: linear-gradient(135deg, #198754, #20c997);
+            color: white; border-radius: 20px; padding: 25px;
+            position: relative; overflow: hidden;
+            box-shadow: 0 10px 25px rgba(25, 135, 84, 0.2);
+            margin-bottom: 20px;
+        }
+        .wallet-card-bg::after {
+            content: ''; position: absolute; top: -30px; right: -30px;
+            width: 120px; height: 120px; background: rgba(255,255,255,0.1);
+            border-radius: 50%;
+        }
+
+        /* BUTTONS */
+        .btn-menu {
+            display: flex; align-items: center; justify-content: space-between;
+            width: 100%; padding: 18px 20px; background: white;
+            border: none; border-bottom: 1px solid #f1f1f1;
+            font-weight: 500; font-size: 14px; color: #333; transition: 0.2s;
+        }
+        .btn-menu:first-child { border-top-left-radius: 20px; border-top-right-radius: 20px; }
+        .btn-menu:last-child { border-bottom-left-radius: 20px; border-bottom-right-radius: 20px; border-bottom: none; }
+        .btn-menu:hover { background: #f8f9fa; color: #0d6efd; }
+        .btn-menu i { width: 25px; text-align: center; margin-right: 10px; color: #0d6efd; }
+
+        .btn-logout {
+            width: 100%; padding: 15px; border-radius: 15px;
+            background: #fee2e2; color: #dc2626; font-weight: 700; border: none;
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+            margin-top: 20px; transition: 0.2s; font-size: 14px;
+        }
+        .btn-logout:hover { background: #fecaca; }
+
+        /* 4. BOTTOM NAVIGATION (Sama dengan Dashboard) */
+        .bottom-nav {
+            position: fixed; bottom: 0; left: 0; width: 100%;
+            height: 70px; background: white;
+            box-shadow: 0 -5px 20px rgba(0,0,0,0.05);
+            display: flex; justify-content: space-around; align-items: center;
+            z-index: 1000;
+            border-top-left-radius: 20px; border-top-right-radius: 20px;
+        }
+        .nav-item-link {
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            text-decoration: none; color: #adb5bd;
+            font-size: 10px; font-weight: 500; width: 20%;
+            transition: all 0.2s;
+        }
+        .nav-item-link i { font-size: 20px; margin-bottom: 4px; }
+        .nav-item-link.active { color: #0d6efd; }
+        .nav-item-link.active i { transform: translateY(-3px); }
+    </style>
+</head>
+<body>
+
+    <div class="profile-header-bg"></div>
+
+    <div class="profile-container">
+        
+        <div class="profile-card">
+            <div class="avatar-box">
+                <img id="p-avatar" src="assets/img/default-avatar.png" class="avatar-img" onerror="this.src='https://ui-avatars.com/api/?name=User'">
+                <label for="upload-photo" class="avatar-upload-btn">
+                    <i class="fas fa-camera small"></i>
+                </label>
+                <input type="file" id="upload-photo" hidden onchange="handleAvatarUpload(this)">
+            </div>
+            
+            <span id="p-role-badge" class="role-badge">USER</span>
+            <h4 id="p-name" class="fw-bold m-0 mt-1">Memuat...</h4>
+            <p id="p-email" class="text-muted small mb-0">menghubungkan...</p>
+
+            <div class="stats-row">
+                <div class="stat-item">
+                    <h4 id="stat-total">0</h4>
+                    <small>Total Order</small>
+                </div>
+                <div class="stat-item">
+                    <h4 id="stat-active" class="text-warning">0</h4>
+                    <small>Diproses</small>
+                </div>
+                <div class="stat-item">
+                    <h4 id="stat-done" class="text-success">0</h4>
+                    <small>Selesai</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="wallet-card-bg">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <div>
+                    <small class="opacity-75 text-uppercase fw-bold ls-1"><i class="fas fa-wallet me-2"></i>E-Wallet</small>
+                    <h2 id="p-saldo" class="fw-bold mt-1 mb-0">Rp 0</h2>
+                </div>
+                <i class="fas fa-wifi opacity-50"></i>
+            </div>
+            
+            <div class="bg-white bg-opacity-20 p-3 rounded-3 d-flex justify-content-between align-items-center border border-white border-opacity-25">
+                <div>
+                    <small class="text-white opacity-75 fw-bold" style="font-size: 9px;">PIN TRANSAKSI</small>
+                    <div id="p-pin" class="fw-bold text-white fs-5" style="letter-spacing: 3px;">******</div>
+                </div>
+                <button class="btn btn-sm btn-light text-success fw-bold rounded-pill px-3 shadow-sm" onclick="requestTopUp()">
+                    <i class="fas fa-plus-circle me-1"></i> Top Up
+                </button>
+            </div>
+        </div>
+
+        <div class="info-card">
+            <div class="section-title"><i class="fas fa-user-circle"></i> Informasi Pribadi</div>
+            <div class="info-row">
+                <span class="info-label">Nama Lengkap</span>
+                <span class="info-value" id="info-name">-</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Email</span>
+                <span class="info-value text-break" id="info-email" style="max-width: 60%;">-</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">No. HP</span>
+                <span class="info-value" id="info-phone">-</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Bergabung</span>
+                <span class="info-value">Jan 2025</span>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-4 overflow-hidden shadow-sm mb-4">
+            <button class="btn-menu" onclick="showFeatureInfo('Edit Profil')">
+                <span><i class="fas fa-user-edit"></i> Edit Profil</span>
+                <i class="fas fa-chevron-right text-muted small me-0"></i>
+            </button>
+            <button class="btn-menu" onclick="showFeatureInfo('Keamanan')">
+                <span><i class="fas fa-shield-alt"></i> Ganti PIN & Password</span>
+                <i class="fas fa-chevron-right text-muted small me-0"></i>
+            </button>
+            <button class="btn-menu" onclick="window.location.href='order.html'">
+                <span><i class="fas fa-history"></i> Riwayat Lengkap</span>
+                <i class="fas fa-chevron-right text-muted small me-0"></i>
+            </button>
+        </div>
+
+        <button onclick="logout()" class="btn-logout mb-4 shadow-sm">
+            <i class="fas fa-sign-out-alt"></i> Keluar Aplikasi
+        </button>
+
+        <p class="text-center text-muted small opacity-50 mb-4" style="font-size: 10px;">
+            Almuna Catering App v1.0<br>&copy; 2025 IIB Darmajaya
+        </p>
+
+    </div>
+
+    <nav class="bottom-nav">
+        <a href="dashboard.html" class="nav-item-link">
+            <i class="fas fa-home"></i>
+            <span>Beranda</span>
+        </a>
+        <a href="schedule.html" class="nav-item-link">
+            <i class="fas fa-calendar-alt"></i>
+            <span>Jadwal</span>
+        </a>
+        <a href="order.html" class="nav-item-link">
+            <i class="fas fa-receipt"></i>
+            <span>Riwayat</span>
+        </a>
+        <a href="topup.html" class="nav-item-link">
+            <i class="fas fa-wallet"></i>
+            <span>E-Wallet</span>
+        </a>
+        <a href="profile.html" class="nav-item-link active">
+            <i class="fas fa-user"></i>
+            <span>Profil</span>
+        </a>
+    </nav>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="assets/js/config.js"></script>
+    <script src="assets/js/auth.js"></script>
+    <script src="assets/js/view.js"></script>
+
+    <script>
+        // INIT DATA
+        document.addEventListener("DOMContentLoaded", async () => {
+            const user = JSON.parse(sessionStorage.getItem('currentUser'));
+            if(!user) return window.location.href='index.html';
+
+            // Populate Data
+            setText('p-name', user.nama);
+            setText('info-name', user.nama);
+            setText('p-email', user.email);
+            setText('info-email', user.email);
+            setText('info-phone', user.no_hp || '-');
+            setText('p-role-badge', user.role || 'User');
+            setText('p-pin', user.pin || '******');
+            
+            if(user.foto) document.getElementById('p-avatar').src = user.foto;
+            
+            // Format Saldo
+            const saldoFormatted = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(user.saldo || 0);
+            setText('p-saldo', saldoFormatted);
+
+            // Fetch Statistik Dummy (Bisa diganti fetch API beneran)
+            setText('stat-total', Math.floor(Math.random() * 20));
+            setText('stat-active', Math.floor(Math.random() * 3));
+            setText('stat-done', Math.floor(Math.random() * 15));
+        });
+
+        function setText(id, val) {
+            if(document.getElementById(id)) document.getElementById(id).innerText = val;
+        }
+
+        // Handle Upload Foto (Simulasi Preview)
+        function handleAvatarUpload(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('p-avatar').src = e.target.result;
+                    // Di sini nanti bisa ditambahkan fetch API ke UserController untuk upload
+                    Swal.fire('Berhasil', 'Foto profil diperbarui (Preview Mode)', 'success');
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+        
+        // Helper Top Up dari halaman profil
+        function requestTopUp() {
+            // Memanggil fungsi global yang ada di view.js (pastikan view.js terload)
+            if(typeof window.requestTopUp === 'function') {
+                window.requestTopUp();
+            } else {
+                Swal.fire('Info', 'Silakan ke Dashboard untuk Top Up', 'info');
+            }
+        }
+    </script>
+</body>
+</html>

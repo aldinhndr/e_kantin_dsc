@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kelola Menu - e-Catering</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        body { background: #f4f6f9; font-family: sans-serif; padding-bottom: 80px; }
+        .img-thumb { width: 50px; height: 50px; object-fit: cover; border-radius: 10px; }
+    </style>
+</head>
+<body>
+
+    <div class="bg-primary text-white p-4 mb-3" style="border-bottom-left-radius: 30px; border-bottom-right-radius: 30px;">
+        <div class="d-flex justify-content-between align-items-center">
+            <h4 class="fw-bold m-0">Manajemen Menu</h4>
+            <a href="dashboard.html" class="btn btn-light btn-sm rounded-circle"><i class="fas fa-arrow-left"></i></a>
+        </div>
+    </div>
+
+    <div class="container">
+        <button class="btn btn-success w-100 shadow-sm mb-4 fw-bold py-3 rounded-4" onclick="openModal('add')">
+            <i class="fas fa-plus-circle me-2"></i> Tambah Menu Baru
+        </button>
+
+        <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="bg-light">
+                            <tr>
+                                <th class="ps-4">Foto</th>
+                                <th>Detail Menu</th>
+                                <th class="text-end pe-4">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="menuTableBody">
+                            </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="menuModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-4 border-0">
+                <div class="modal-header border-0">
+                    <h5 class="modal-title fw-bold" id="modalTitle">Menu Form</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="formMenu">
+                        <input type="hidden" id="inputIdMenu">
+                        
+                        <div class="mb-3">
+                            <label class="small fw-bold">Nama Makanan</label>
+                            <input type="text" id="inputNama" class="form-control" required placeholder="Cth: Nasi Goreng">
+                        </div>
+                        <div class="row">
+                            <div class="col-6 mb-3">
+                                <label class="small fw-bold">Harga (Rp)</label>
+                                <input type="number" id="inputHarga" class="form-control" required placeholder="15000">
+                            </div>
+                            <div class="col-6 mb-3">
+                                <label class="small fw-bold">Kategori</label>
+                                <select id="inputKategori" class="form-select">
+                                    <option value="makanan">Makanan</option>
+                                    <option value="minuman">Minuman</option>
+                                    <option value="snack">Snack</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="small fw-bold">Nama Kantin</label>
+                            <input type="text" id="inputKantin" class="form-control" value="Kantin Utama">
+                        </div>
+                        <div class="mb-4">
+                            <label class="small fw-bold">Foto Menu</label>
+                            <input type="file" id="inputFoto" class="form-control" accept="image/*">
+                            <small class="text-muted" id="fotoHint" style="display:none; font-size:10px">*Kosongkan jika tidak ubah foto</small>
+                        </div>
+                        <button type="button" onclick="submitMenu()" class="btn btn-primary w-100 fw-bold py-2 rounded-3">Simpan Data</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="assets/js/config.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', loadMenus);
+
+        // 1. Load Data
+        async function loadMenus() {
+            const tbody = document.getElementById('menuTableBody');
+            tbody.innerHTML = '<tr><td colspan="3" class="text-center py-4">Loading...</td></tr>';
+
+            try {
+                const resp = await fetch(`${APP_CONFIG.API_BASE_URL}/MenuController.php`);
+                const res = await resp.json();
+                
+                if(res.status === 'success' && res.data.length > 0) {
+                    let html = '';
+                    res.data.forEach(m => {
+                        // Bersihkan tanda kutip agar JS tidak error saat kirim parameter
+                        const safeNama = m.nama.replace(/'/g, ""); 
+                        const safeKantin = m.kantin.replace(/'/g, "");
+
+                        html += `
+                        <tr>
+                            <td class="ps-4"><img src="${m.img}" class="img-thumb" onerror="this.src='assets/img/menu-default.jpg'"></td>
+                            <td>
+                                <div class="fw-bold text-dark">${m.nama}</div>
+                                <div class="small text-primary fw-bold">Rp ${new Intl.NumberFormat('id-ID').format(m.harga)}</div>
+                                <div class="small text-muted" style="font-size:10px">${m.kantin} • ${m.kategori}</div>
+                            </td>
+                            <td class="text-end pe-4">
+                                <button onclick="openModal('edit', '${m.id_menu}', '${safeNama}', '${m.harga}', '${safeKantin}', '${m.kategori}')" 
+                                        class="btn btn-sm btn-light text-primary rounded-circle shadow-sm me-1">
+                                    <i class="fas fa-pen"></i>
+                                </button>
+                                <button onclick="deleteMenu(${m.id_menu})" 
+                                        class="btn btn-sm btn-light text-danger rounded-circle shadow-sm">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </td>
+                        </tr>`;
+                    });
+                    tbody.innerHTML = html;
+                } else {
+                    tbody.innerHTML = '<tr><td colspan="3" class="text-center py-4 text-muted">Belum ada menu.</td></tr>';
+                }
+            } catch(e) { console.error(e); }
+        }
+
+        // 2. Buka Modal (Add / Edit)
+        function openModal(mode, id = '', nama = '', harga = '', kantin = '', kategori = 'makanan') {
+            const modalTitle = document.getElementById('modalTitle');
+            const hint = document.getElementById('fotoHint');
+            
+            // Set Value Form
+            document.getElementById('inputIdMenu').value = id;
+            document.getElementById('inputNama').value = nama;
+            document.getElementById('inputHarga').value = harga;
+            document.getElementById('inputKantin').value = kantin;
+            document.getElementById('inputKategori').value = kategori;
+            document.getElementById('inputFoto').value = ''; // Reset file input
+
+            if (mode === 'add') {
+                modalTitle.innerText = "Tambah Menu Baru";
+                hint.style.display = 'none';
+            } else {
+                modalTitle.innerText = "Edit Menu";
+                hint.style.display = 'block'; // Tampilkan hint "Kosongkan jika tidak ubah foto"
+            }
+
+            new bootstrap.Modal(document.getElementById('menuModal')).show();
+        }
+
+        // 3. Simpan Data (Cerdas: Bisa Add atau Update)
+        async function submitMenu() {
+            const idMenu = document.getElementById('inputIdMenu').value;
+            const nama = document.getElementById('inputNama').value;
+            const harga = document.getElementById('inputHarga').value;
+            const kantin = document.getElementById('inputKantin').value;
+            const kategori = document.getElementById('inputKategori').value;
+            const foto = document.getElementById('inputFoto').files[0];
+
+            if(!nama || !harga) return Swal.fire('Error', 'Nama dan Harga wajib diisi', 'warning');
+
+            const formData = new FormData();
+            
+            // Tentukan Action: Jika ada ID, berarti UPDATE. Jika tidak, ADD.
+            if (idMenu) {
+                formData.append('action', 'update_menu');
+                formData.append('id_menu', idMenu);
+            } else {
+                formData.append('action', 'add_menu');
+            }
+
+            formData.append('nama', nama);
+            formData.append('harga', harga);
+            formData.append('kantin', kantin);
+            formData.append('kategori', kategori);
+            if(foto) formData.append('foto', foto);
+
+            // Loading
+            Swal.fire({title:'Menyimpan...', didOpen:()=>Swal.showLoading()});
+
+            try {
+                const resp = await fetch(`${APP_CONFIG.API_BASE_URL}/MenuController.php`, {
+                    method: 'POST', body: formData
+                });
+                const res = await resp.json();
+                
+                if(res.status === 'success') {
+                    // Tutup Modal & Refresh
+                    const modalEl = document.getElementById('menuModal');
+                    const modal = bootstrap.Modal.getInstance(modalEl);
+                    modal.hide();
+                    
+                    Swal.fire({
+                        icon: 'success', 
+                        title: 'Berhasil', 
+                        text: res.message, 
+                        timer: 1500, showConfirmButton:false
+                    }).then(() => loadMenus());
+                } else {
+                    Swal.fire('Gagal', res.message, 'error');
+                }
+            } catch(e) { Swal.fire('Error', 'Koneksi gagal', 'error'); }
+        }
+
+        // 4. Hapus Menu
+        async function deleteMenu(id) {
+            Swal.fire({
+                title: 'Hapus Menu?', icon: 'warning', showCancelButton: true, confirmButtonText: 'Ya, Hapus'
+            }).then(async (c) => {
+                if(c.isConfirmed) {
+                    await fetch(`${APP_CONFIG.API_BASE_URL}/MenuController.php`, {
+                        method: 'POST', 
+                        headers: {'Content-Type':'application/json'},
+                        body: JSON.stringify({action: 'delete_menu', id_menu: id})
+                    });
+                    loadMenus();
+                }
+            });
+        }
+    </script>
+</body>
+</html>
